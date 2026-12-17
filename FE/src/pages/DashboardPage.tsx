@@ -117,7 +117,7 @@ export default function DashboardPage() {
 
         <p aria-live="polite" className="text-sm text-ink-muted">
           Showing:{' '}
-          <span className="font-medium text-ink">
+          <span className="font-medium text-[#00d4ff]">
             {periodLabel}
           </span>
         </p>

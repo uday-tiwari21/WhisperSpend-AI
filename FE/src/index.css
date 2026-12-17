@@ -47,3 +47,12 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the glass fields dark when the browser autofills them */
+input.bg-transparent:-webkit-autofill,
+input.bg-transparent:-webkit-autofill:hover,
+input.bg-transparent:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 99999s ease-out 0s;
+}

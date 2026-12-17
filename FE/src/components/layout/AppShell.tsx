@@ -91,7 +91,7 @@ export default function AppShell() {
       </aside>
 
       {/* Page content */}
-      <main className="lg:ml-64 mx-auto max-w-5xl px-5 pb-28 pt-8 lg:px-10 lg:pb-12 lg:pt-12">
+      <main className="mx-auto max-w-5xl px-5 pb-28 pt-8 lg:px-10 lg:pb-12 lg:pt-12">
         <motion.div
           key={section}
           initial={{ opacity: 0, y: 10 }}

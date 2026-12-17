@@ -1,4 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react'
+import { CalendarRange } from 'lucide-react'
+import Card from '../ui/Card'
 import FieldError from '../ui/FieldError'
 import TextField from '../ui/TextField'
 import { customRangeError } from '../../lib/dateRanges'
@@ -24,7 +26,12 @@ export default function CustomRangePicker({ open, from, to, onChange }: CustomRa
           transition={{ duration: 0.25 }}
           className="overflow-hidden"
         >
-          <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+          <Card>
+            <h2 className="mb-4 flex items-center gap-2 text-sm font-medium text-ink-muted">
+              <CalendarRange className="h-4 w-4" aria-hidden="true" />
+              Custom range
+            </h2>
+
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 id="range-from"
@@ -43,11 +50,12 @@ export default function CustomRangePicker({ open, from, to, onChange }: CustomRa
                 onChange={(e) => onChange({ from, to: e.target.value })}
               />
             </div>
+
             <FieldError id="range-error" message={error} />
-            {!from || !to ? (
+            {(!from || !to) && (
               <p className="mt-3 text-xs text-ink-muted">Choose both dates to apply the range.</p>
-            ) : null}
-          </div>
+            )}
+          </Card>
         </motion.div>
       )}
     </AnimatePresence>
