@@ -1,0 +1,12 @@
+// General, well-established personal-finance principles — not personalized
+// advice, and not presented as such. Used only to ground the ADVICE intent.
+export const knowledgeBaseArticles: { key: string; content: string }[] = [
+  { key: 'emergency-fund', content: 'An emergency fund of 3 to 6 months of essential expenses, kept in an easily accessible account, is a common recommendation to handle unexpected costs like medical bills or job loss without needing to borrow.' },
+  { key: 'debt-avalanche', content: 'The debt avalanche method pays off debts in order of highest interest rate first, while making minimum payments on the rest. It typically minimizes the total interest paid over time.' },
+  { key: 'debt-snowball', content: 'The debt snowball method pays off the smallest debts first, regardless of interest rate, to build momentum and motivation, even though it may cost slightly more in total interest than the avalanche method.' },
+  { key: '50-30-20-rule', content: 'The 50/30/20 budgeting rule suggests allocating about 50 percent of after-tax income to needs, 30 percent to wants, and 20 percent to savings and debt repayment, as a simple starting point rather than a strict requirement.' },
+  { key: 'track-small-expenses', content: 'Small, frequent purchases such as daily snacks or recurring subscriptions often add up to a larger share of monthly spending than expected, so reviewing a category breakdown regularly can reveal easy places to cut back.' },
+  { key: 'avoid-only-minimum-payments', content: 'Paying only the minimum due on a high-interest debt, such as a credit card, can cause the balance to shrink very slowly because a large part of each payment goes toward interest rather than principal.' },
+  { key: 'separate-borrow-expense', content: 'Money that is borrowed is not income, and money that is lent out is not an expense, because both are expected to be repaid; treating them as such can make a budget look healthier or worse than it really is.' },
+  { key: 'review-budgets-monthly', content: 'Reviewing budget categories at the end of each month, rather than only when a limit is exceeded, helps catch gradually rising spending patterns before they become a larger problem.' },
+]

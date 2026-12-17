@@ -1,0 +1,320 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AccountType {
+  CASH
+  BANK_SAVINGS
+  BANK_CURRENT
+  WALLET
+  CREDIT_CARD
+  OTHER
+}
+
+enum TransactionType {
+  EXPENSE
+  INCOME
+  TRANSFER
+  BORROWING
+  LENDING
+  LOAN_REPAYMENT_MADE
+  LOAN_REPAYMENT_RECEIVED
+  REFUND_RECEIVED
+  REFUND_ISSUED
+  OPENING_BALANCE
+  BALANCE_ADJUSTMENT
+}
+
+enum TransactionSource {
+  MANUAL
+  VOICE
+  RECEIPT_OCR
+  IMPORT
+  SYSTEM
+}
+
+enum TransactionStatus {
+  POSTED
+  REVERSED
+}
+
+enum CategoryKind {
+  EXPENSE
+  INCOME
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  DEBIT_CARD
+  CREDIT_CARD
+  BANK_TRANSFER
+  WALLET
+  OTHER
+}
+
+enum DebtDirection {
+  I_OWE
+  OWED_TO_ME
+}
+
+model User {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  passwordHash    String    @map("password_hash")
+  fullName        String    @map("full_name")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  settings      UserSettings?
+  refreshTokens RefreshToken[]
+  accounts      Account[]
+  transactions  Transaction[]
+  categories    Category[]
+  people        Person[]
+  debtRecords   DebtRecord[]
+  budgets       Budget[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model UserSettings {
+  userId        String   @id @map("user_id") @db.Uuid
+  currency      String   @default("INR") @db.VarChar(3)
+  timezone      String   @default("Asia/Kolkata")
+  dateFormat    String   @default("DD-MM-YYYY") @map("date_format")
+  language      String   @default("en")
+  monthlyBudget Decimal? @map("monthly_budget") @db.Decimal(19, 4)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_settings")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  familyId  String    @map("family_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  userAgent String?   @map("user_agent")
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model Account {
+  id         String      @id @default(uuid()) @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  name       String
+  type       AccountType
+  currency   String      @default("INR") @db.VarChar(3)
+  archivedAt DateTime?   @map("archived_at") @db.Timestamptz(6)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries LedgerEntry[]
+
+  @@unique([userId, name])
+  @@unique([id, userId])
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Category {
+  id         String       @id @default(uuid()) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  kind       CategoryKind
+  name       String
+  isDefault  Boolean      @default(false) @map("is_default")
+  archivedAt DateTime?    @map("archived_at") @db.Timestamptz(6)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets       Budget[]
+  
+  @@unique([userId, kind, name])
+  @@unique([id, userId])
+  @@index([userId])
+  @@map("categories")
+}
+
+// One category's spending limit for one calendar month. Progress against it
+// is never stored — it is computed live from that category's EXPENSE
+// transactions in that month, the same way account balances are derived.
+model Budget {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  categoryId  String   @map("category_id") @db.Uuid
+  periodMonth DateTime @map("period_month") @db.Date // always the 1st of the month
+  amount      Decimal  @db.Decimal(19, 4)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@unique([userId, categoryId, periodMonth])
+  @@index([userId])
+  @@map("budgets")
+}
+
+// A person involved in borrowing or lending. Resolved by name, never
+// deleted — archived only, so historical debt records keep their link.
+model Person {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  name       String
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  debtRecords DebtRecord[]
+
+  @@unique([userId, name])
+  @@unique([id, userId])
+  @@index([userId])
+  @@map("people")
+}
+
+// One borrow/lend EVENT with one person. The same person can have several
+// separate DebtRecords over time. The outstanding amount is never stored —
+// it is computed from the linked transactions' ledger entries, the same
+// way an account's balance is computed.
+model DebtRecord {
+  id        String        @id @default(uuid()) @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  personId  String        @map("person_id") @db.Uuid
+  direction DebtDirection
+  dueDate   DateTime?     @map("due_date") @db.Date
+  notes     String?
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  person       Person        @relation(fields: [personId, userId], references: [id, userId], onDelete: NoAction)
+  transactions Transaction[]
+
+  @@unique([id, userId])
+  @@index([userId])
+  @@index([personId])
+  @@map("debt_records")
+}
+
+// One financial event, such as an expense, income, opening balance, or a
+// borrow/lend/repay event (linked via debtRecordId).
+model Transaction {
+  id              String            @id @default(uuid()) @db.Uuid
+  userId          String            @map("user_id") @db.Uuid
+  categoryId      String?           @map("category_id") @db.Uuid
+  debtRecordId    String?           @map("debt_record_id") @db.Uuid
+  type            TransactionType
+  transactionDate DateTime          @map("transaction_date") @db.Date
+  transactionTime DateTime?         @map("transaction_time") @db.Time(0)
+  description     String?
+  paymentMethod   PaymentMethod?    @map("payment_method")
+  source          TransactionSource @default(MANUAL)
+  status          TransactionStatus @default(POSTED)
+  idempotencyKey  String?           @map("idempotency_key")
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category?         @relation(fields: [categoryId, userId], references: [id, userId], onDelete: NoAction)
+  debtRecord DebtRecord?       @relation(fields: [debtRecordId, userId], references: [id, userId], onDelete: NoAction)
+  entries    LedgerEntry[]
+  items      TransactionItem[]
+
+  @@unique([id, userId])
+  @@unique([userId, idempotencyKey])
+  @@index([userId, transactionDate])
+  @@map("transactions")
+}
+
+// One line within an itemized transaction, e.g. "2 packet doodh, 56".
+model TransactionItem {
+  id            String   @id @default(uuid()) @db.Uuid
+  transactionId String   @map("transaction_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  name          String
+  quantity      Decimal  @db.Decimal(10, 2)
+  unit          String?
+  unitPrice     Decimal? @map("unit_price") @db.Decimal(19, 4)
+  lineTotal     Decimal  @map("line_total") @db.Decimal(19, 4)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  transaction Transaction @relation(fields: [transactionId, userId], references: [id, userId], onDelete: Cascade)
+
+  @@index([transactionId])
+  @@index([userId])
+  @@map("transaction_items")
+}
+
+// A piece of text with its embedding, for semantic search. ownerType tells
+// us what kind of thing it represents (a transaction item, a debt's notes,
+// or a hand-written knowledge-base article used for advice). Storing the
+// vector as JSON text avoids needing a special database extension — at a
+// single user's data scale, comparing a few hundred vectors in plain code
+// is fast enough that an indexed vector database isn't needed.
+model Embedding {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid // null for shared knowledge-base articles
+  ownerType  String   @map("owner_type") // "transaction_item" | "debt" | "knowledge"
+  ownerId    String?  @map("owner_id") @db.Uuid
+  content    String // the text that was embedded
+  vectorJson String   @map("vector_json")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@index([ownerType])
+  @@map("embeddings")
+}
+
+model LedgerEntry {
+  id            String   @id @default(uuid()) @db.Uuid
+  transactionId String   @map("transaction_id") @db.Uuid
+  accountId     String   @map("account_id") @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  amount        Decimal  @db.Decimal(19, 4)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  transaction Transaction @relation(fields: [transactionId, userId], references: [id, userId], onDelete: Cascade)
+  account     Account     @relation(fields: [accountId, userId], references: [id, userId], onDelete: NoAction)
+
+  @@index([accountId])
+  @@index([transactionId])
+  @@index([userId])
+  @@map("ledger_entries")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
