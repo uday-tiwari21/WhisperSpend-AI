@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Button from '../../components/ui/Button'
 import GlassPanel from '../../components/ui/GlassPanel'
-import GlassStage from '../../components/ui/GlassStage'
 import Notice from '../../components/ui/Notice'
 import TextField from '../../components/ui/TextField'
 import { api, describeApiError } from '../../lib/api'
@@ -101,7 +100,7 @@ export default function DataPrivacySettings() {
   }
 
   return (
-    <GlassStage>
+    
       <div className="space-y-6 [color-scheme:dark]">
         <GlassPanel>
           <h2 className="font-medium text-white">Your data</h2>
@@ -164,6 +163,6 @@ export default function DataPrivacySettings() {
           </div>
         </GlassPanel>
       </div>
-    </GlassStage>
+    
   )
 }

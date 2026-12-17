@@ -14,7 +14,7 @@ export default function VoiceAiSettings() {
   const [notice, setNotice] = useState('')
 
   return (
-    <GlassStage>
+    
       <div className="space-y-6 [color-scheme:dark]">
         <GlassPanel>
           <h2 className="font-medium text-white">Voice input</h2>
@@ -97,6 +97,6 @@ export default function VoiceAiSettings() {
           {notice && <Notice>{notice}</Notice>}
         </div>
       </div>
-    </GlassStage>
+    
   )
 }

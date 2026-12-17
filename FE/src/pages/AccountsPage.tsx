@@ -86,7 +86,7 @@ export default function AccountsPage() {
         }
 
   return (
-    <GlassStage>
+   
       <div className="space-y-8">
         <motion.div {...rise(0)}>
           <h1
@@ -97,7 +97,7 @@ export default function AccountsPage() {
           <p className="mt-1 text-[#9ba8ab]">Cash, bank accounts, wallets and cards.</p>
         </motion.div>
 
-        <motion.div {...rise(0.1)}>
+        <motion.div>
           <GlassPanel>
             <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#9ba8ab] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_10px_rgba(56,189,248,0.9)]" />
@@ -141,7 +141,7 @@ export default function AccountsPage() {
           </GlassPanel>
         </motion.div>
 
-        <motion.div {...rise(0.2)}>
+        <motion.div >
           <GlassPanel>
             <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold tracking-[0.14em] text-[#9ba8ab] uppercase">
               <span className="h-1.5 w-1.5 rounded-full bg-[#38bdf8] shadow-[0_0_10px_rgba(56,189,248,0.9)]" />
@@ -201,6 +201,6 @@ export default function AccountsPage() {
           </GlassPanel>
         </motion.div>
       </div>
-    </GlassStage>
+   
   )
 }
