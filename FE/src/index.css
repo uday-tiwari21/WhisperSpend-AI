@@ -29,12 +29,24 @@
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    /* Matches the signed-in shell so mobile overscroll does not flash a white band. */
+    background-color: #06141b;
+  }
+
   body {
     margin: 0;
-    background-color: var(--color-canvas);
+    min-height: 100dvh;
+    background-color: #06141b;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100dvh;
+    min-width: 0;
   }
 }
 

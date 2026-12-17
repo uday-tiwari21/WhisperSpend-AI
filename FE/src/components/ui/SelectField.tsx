@@ -21,7 +21,7 @@ export default function SelectField({
   const errorId = `${selectId}-error`
 
   return (
-    <div>
+    <div className="min-w-0 w-full">
       <label htmlFor={selectId} className="mb-1.5 block text-sm font-medium text-[#ccd0cf]">
         {label}
       </label>

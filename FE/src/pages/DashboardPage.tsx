@@ -31,7 +31,7 @@ import {
   type SummaryDto,
 } from '../lib/endpoints'
 
-const gridClass = 'grid grid-cols-2 gap-4 lg:grid-cols-4'
+const gridClass = 'grid grid-cols-2 gap-3 min-[480px]:gap-4 lg:grid-cols-4'
 
 function fmt(amount: string): string {
   return `₹${Number(amount).toLocaleString('en-IN', {
@@ -89,12 +89,12 @@ export default function DashboardPage() {
   }, [])
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       {/* Dashboard header */}
       <div className="space-y-4">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
               Dashboard
             </h1>
             <p className="mt-1 text-ink-muted">
@@ -124,7 +124,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Voice transaction entry */}
-      <Card className="flex flex-col items-center py-8 text-center">
+      <Card className="flex flex-col items-center py-6 text-center sm:py-8">
         <VoiceEntryFlow onSaved={refresh} />
       </Card>
 
@@ -253,7 +253,7 @@ export default function DashboardPage() {
       </section>
 
       {/* Charts */}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid min-w-0 items-start gap-3 sm:gap-4 lg:grid-cols-2">
         <IncomeExpenseChart trend={loading ? null : trend} />
 
         <SpendingBreakdown

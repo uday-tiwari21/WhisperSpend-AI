@@ -25,8 +25,8 @@ export default function SegmentedControl<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex gap-1 rounded-xl border border-[#ccd0cf]/10 bg-[#06141b]/40 p-1
-                 backdrop-blur-xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)]"
+      className="flex w-full max-w-full gap-1 overflow-x-auto rounded-xl border border-[#ccd0cf]/10 bg-[#06141b]/40 p-1
+                 backdrop-blur-xl shadow-[inset_0_1px_2px_rgba(0,0,0,0.35)] [scrollbar-width:none] sm:inline-flex sm:w-auto [&::-webkit-scrollbar]:hidden"
     >
       {options.map((option) => {
         const active = option.value === value
@@ -36,7 +36,7 @@ export default function SegmentedControl<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(option.value)}
-            className={`relative rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#9ba8ab] ${
+            className={`relative min-h-9 shrink-0 rounded-lg px-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-[#9ba8ab] sm:px-3 sm:text-xs ${
               active ? 'text-[#ccd0cf]' : 'text-[#9ba8ab] hover:text-[#ccd0cf]'
             }`}
           >

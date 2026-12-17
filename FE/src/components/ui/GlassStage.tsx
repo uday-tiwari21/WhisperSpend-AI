@@ -39,7 +39,7 @@ export default function GlassStage({
   const reduce = useReducedMotion()
   return (
     <div
-      className={`relative isolate overflow-hidden rounded-[2rem] border border-[#ccd0cf]/10 bg-[#06141b] p-5 text-[#ccd0cf] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(204,208,207,0.08)] sm:p-8 ${className}`}
+      className={`relative isolate max-w-full min-w-0 overflow-hidden rounded-2xl border border-[#ccd0cf]/10 bg-[#06141b] p-3.5 text-[#ccd0cf] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(204,208,207,0.08)] sm:rounded-[2rem] sm:p-6 lg:p-8 ${className}`}
       style={{ ...themeVars, fontFamily: FONT_UI }}
     >
       <div
@@ -64,7 +64,7 @@ export default function GlassStage({
         animate={reduce ? undefined : { x: [0, 40, 0], y: [0, -30, 0] }}
         transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
       />
-      <div className="relative">{children}</div>
+      <div className="relative min-w-0">{children}</div>
     </div>
   )
 }

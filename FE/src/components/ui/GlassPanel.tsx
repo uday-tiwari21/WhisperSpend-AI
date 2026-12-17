@@ -10,9 +10,9 @@ export default function GlassPanel({
 }) {
   return (
     <section
-      className={`relative overflow-hidden rounded-2xl border border-[#ccd0cf]/10
+      className={`relative min-w-0 overflow-hidden rounded-2xl border border-[#ccd0cf]/10
                   bg-gradient-to-br from-[#ccd0cf]/[0.10] via-[#ccd0cf]/[0.03] to-transparent
-                  p-5 backdrop-blur-xl backdrop-saturate-150
+                  p-3.5 backdrop-blur-xl backdrop-saturate-150
                   shadow-[0_8px_32px_rgba(6,20,27,0.45),inset_0_1px_0_rgba(204,208,207,0.1)] sm:p-6 ${className}`}
     >
       {/* Sky accent line along the top edge */}
@@ -25,7 +25,7 @@ export default function GlassPanel({
         aria-hidden="true"
         className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#0ea5e9]/25 blur-3xl"
       />
-      <div className="relative">{children}</div>
+      <div className="relative min-w-0">{children}</div>
     </section>
   )
 }
