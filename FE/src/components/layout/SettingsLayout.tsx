@@ -1,12 +1,12 @@
-import { NavLink, Outlet, useLocation } from 'react-router'
+import { NavLink, Outlet } from 'react-router'
 import { motion } from 'motion/react'
 import { settingsTabs } from '../../lib/settingsTabs'
-import { baseTransition } from '../../lib/motion'
+
 
 const spring = { type: 'spring', stiffness: 380, damping: 32 } as const
 
 export default function SettingsLayout() {
-  const { pathname } = useLocation()
+ 
 
   return (
     <div className="[color-scheme:dark]">

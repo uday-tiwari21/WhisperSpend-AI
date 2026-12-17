@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import Button from '../../components/ui/Button'
 import GlassPanel from '../../components/ui/GlassPanel'
-import GlassStage from '../../components/ui/GlassStage'
 import Notice from '../../components/ui/Notice'
 import SelectField from '../../components/ui/SelectField'
 import ToggleSwitch from '../../components/ui/ToggleSwitch'
