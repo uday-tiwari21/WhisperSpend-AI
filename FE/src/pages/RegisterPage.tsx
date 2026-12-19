@@ -183,7 +183,7 @@ export default function RegisterPage() {
             className="rounded-md text-xl font-semibold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/70"
             style={{ fontFamily: FONT_DISPLAY }}
           >
-            SpendWise{' '}
+            WisperSpend{' '}
             <span className="bg-gradient-to-r from-emerald-200 to-lime-200 bg-clip-text text-transparent italic">
               AI
             </span>
@@ -212,7 +212,7 @@ export default function RegisterPage() {
             className="mb-4 block rounded-md text-center [@media(max-height:720px)]:hidden text-xl font-semibold tracking-tight text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/70 lg:hidden"
             style={{ fontFamily: FONT_DISPLAY }}
           >
-            SpendWise{' '}
+            WisperSpend{' '}
             <span className="bg-gradient-to-r from-emerald-200 to-lime-200 bg-clip-text text-transparent italic">
               AI
             </span>

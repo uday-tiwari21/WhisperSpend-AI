@@ -123,7 +123,7 @@ async function phraseAnswer(question: string, groundedFact: string, history: His
       : ''
 
   const prompt = [
-    'You are a helpful assistant inside a personal finance app called SpendWise AI.',
+    'You are a helpful assistant inside a personal finance app called WisperSpend-ai.',
     'Answer the user question in 1-3 short sentences.',
     'Respond with PLAIN TEXT ONLY. Do NOT wrap your answer in JSON, markdown,',
     'or any other format. Do NOT include field names like "response" or "answer".',

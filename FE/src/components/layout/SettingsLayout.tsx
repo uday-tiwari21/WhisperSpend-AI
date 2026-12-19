@@ -1,22 +1,33 @@
 import { NavLink, Outlet } from 'react-router'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { settingsTabs } from '../../lib/settingsTabs'
-
 
 const spring = { type: 'spring', stiffness: 380, damping: 32 } as const
 
 export default function SettingsLayout() {
- 
+  const reduce = useReducedMotion()
+
+  // Same entrance as the Budgets / Accounts heading (skipped for reduced motion).
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+        }
 
   return (
     <div className="[color-scheme:dark]">
-      <h1 className="text-2xl font-semibold tracking-tight text-[#e4e7e5]">
-        Settings
-      </h1>
+      <motion.div {...rise(0)}>
+        <h1 className="text-2xl font-semibold tracking-tight text-[#e4e7e5]">
+          Settings
+        </h1>
 
-      <p className="mt-1 text-[#929fa1]">
-        Manage your profile, preferences and privacy.
-      </p>
+        <p className="mt-1 text-[#929fa1]">
+          Manage your profile, preferences and privacy.
+        </p>
+      </motion.div>
 
       <nav
         aria-label="Settings sections"
@@ -52,8 +63,8 @@ export default function SettingsLayout() {
       </nav>
 
       <div className="mt-6 max-w-2xl">
-  <Outlet />
-</div>
+        <Outlet />
+      </div>
     </div>
   )
 }

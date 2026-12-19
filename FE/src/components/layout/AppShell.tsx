@@ -64,7 +64,7 @@ export default function AppShell() {
       >
         {/* Brand */}
         <div className="px-3 text-xl font-semibold tracking-tight text-[#e4e7e5]">
-          SpendWise <span className="text-[#a3b8b0]">AI</span>
+          WisperSpend <span className="text-[#a3b8b0]">AI</span>
         </div>
 
         {/* Navigation */}
@@ -148,7 +148,7 @@ export default function AppShell() {
                      pb-2.5 sm:px-5"
         >
           <p className="min-w-0 truncate text-sm font-semibold tracking-tight text-[#e4e7e5]">
-            SpendWise <span className="text-[#a3b8b0]">AI</span>
+            WisperSpend <span className="text-[#a3b8b0]">AI</span>
           </p>
 
           <button

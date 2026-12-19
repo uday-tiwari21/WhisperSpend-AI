@@ -75,7 +75,7 @@ const features: Feature[] = [
 
 const steps = [
   { title: 'Speak', text: 'Tap the microphone and say what you spent, earned, borrowed or lent.' },
-  { title: 'Review', text: 'Check the details SpendWise understood and fix anything that’s off.' },
+  { title: 'Review', text: 'Check the details WisperSpend understood and fix anything that’s off.' },
   { title: 'Save', text: 'Confirm, and your accounts, budgets and dashboard update together.' },
 ]
 
@@ -135,7 +135,7 @@ export default function LandingPage() {
             .
           </motion.h1>
           <motion.p variants={fadeUp} className="mt-6 max-w-lg text-lg leading-relaxed text-[#9ba8ab]">
-            SpendWise AI turns everyday sentences into organized records: expenses, income,
+            WisperSpend AI turns everyday sentences into organized records: expenses, income,
             transfers, and money you borrow or lend. You review every entry before it’s saved.
           </motion.p>
           <motion.div variants={fadeUp} className="mt-9 flex flex-wrap gap-3">

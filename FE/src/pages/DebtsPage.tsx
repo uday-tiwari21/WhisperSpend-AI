@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { HandCoins, Trash2 } from 'lucide-react'
 
 import Button from '../components/ui/Button'
@@ -32,6 +32,7 @@ function fmt(amount: string): string {
 export default function DebtsPage() {
   const [debts, setDebts] = useState<DebtDto[]>([])
   const [accounts, setAccounts] = useState<AccountSummary[]>([])
+  // True only until the first load finishes, so later refreshes don't blank the page.
   const [loading, setLoading] = useState(true)
   const [showSettled, setShowSettled] = useState(false)
 
@@ -48,10 +49,9 @@ export default function DebtsPage() {
   const [repayingId, setRepayingId] = useState<string | null>(null)
 
   const [deleteError, setDeleteError] = useState('')
+  const reduce = useReducedMotion()
 
   async function refresh() {
-    setLoading(true)
-
     try {
       const [d, a] = await Promise.all([
         listDebts(showSettled),
@@ -152,97 +152,87 @@ export default function DebtsPage() {
 
   const settled = debts.filter((d) => d.settled)
 
-  function DebtRow({ debt }: { debt: DebtDto }) {
-    return (
-      <motion.li variants={fadeUp} className="py-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-white">
-              {debt.person.name}
-            </p>
+  // Same heading entrance as the Accounts page (skipped for reduced motion).
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+        }
 
-            {debt.notes && (
-              <p className="text-xs text-ink-muted">
-                {debt.notes}
-              </p>
-            )}
+  // A plain function, not a component, so typing in a row doesn't rebuild every row.
+  const renderDebtRow = (debt: DebtDto) => (
+    <motion.li key={debt.id} variants={fadeUp} className="py-4">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium text-white">{debt.person.name}</p>
 
-            {debt.dueDate && (
-              <p className="text-xs text-ink-muted">
-                Due {debt.dueDate}
-              </p>
-            )}
-          </div>
+          {debt.notes && <p className="text-xs text-ink-muted">{debt.notes}</p>}
 
-          <div className="flex items-center gap-2">
-            <p
-              className={`text-sm font-semibold ${
-                debt.settled ? 'text-ink-muted' : 'text-white'
-              }`}
-            >
-              {debt.settled ? 'Settled' : fmt(debt.outstandingAmount)}
-            </p>
-
-            <button
-              type="button"
-              aria-label="Delete debt"
-              onClick={() => void handleDeleteDebt(debt.id)}
-              className="rounded-lg p-1.5 text-ink-muted
-                         transition-colors
-                         hover:bg-[#e58d83]/10 hover:text-[#e58d83]"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
+          {debt.dueDate && <p className="text-xs text-ink-muted">Due {debt.dueDate}</p>}
         </div>
 
-        {!debt.settled && (
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <TextField
-              id={`repay-${debt.id}`}
-              label=""
-              inputMode="decimal"
-              placeholder="Amount"
-              value={repayAmounts[debt.id] ?? ''}
-              onChange={(e) =>
-                setRepayAmounts((a) => ({
-                  ...a,
-                  [debt.id]: e.target.value,
-                }))
-              }
-              className="max-w-[140px]"
-            />
+        <div className="flex items-center gap-2">
+          <p
+            className={`text-sm font-semibold ${
+              debt.settled ? 'text-ink-muted' : 'text-white'
+            }`}
+          >
+            {debt.settled ? 'Settled' : fmt(debt.outstandingAmount)}
+          </p>
 
-            <Button
-              variant="secondary"
-              disabled={
-                repayingId === debt.id || !repayAmounts[debt.id]
-              }
-              onClick={() => void handleRepay(debt.id)}
-            >
-              {debt.direction === 'I_OWE'
-                ? 'Record repayment'
-                : 'Record received'}
-            </Button>
-          </div>
-        )}
+          <button
+            type="button"
+            aria-label="Delete debt"
+            onClick={() => void handleDeleteDebt(debt.id)}
+            className="rounded-lg p-1.5 text-ink-muted
+                       transition-colors
+                       hover:bg-[#e58d83]/10 hover:text-[#e58d83]"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
-        <FormError message={repayError[debt.id]} />
-      </motion.li>
-    )
-  }
+      {!debt.settled && (
+        <div className="mt-3 flex flex-wrap items-end gap-2">
+          <TextField
+            id={`repay-${debt.id}`}
+            label=""
+            inputMode="decimal"
+            placeholder="Amount"
+            value={repayAmounts[debt.id] ?? ''}
+            onChange={(e) =>
+              setRepayAmounts((a) => ({
+                ...a,
+                [debt.id]: e.target.value,
+              }))
+            }
+            className="max-w-[140px]"
+          />
+
+          <Button
+            variant="secondary"
+            disabled={repayingId === debt.id || !repayAmounts[debt.id]}
+            onClick={() => void handleRepay(debt.id)}
+          >
+            {debt.direction === 'I_OWE' ? 'Record repayment' : 'Record received'}
+          </Button>
+        </div>
+      )}
+
+      <FormError message={repayError[debt.id]} />
+    </motion.li>
+  )
 
   return (
     <div className="space-y-8 [color-scheme:dark]">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-white">
-          Debts
-        </h1>
-
-        <p className="mt-1 text-[#929fa1]">
-          Money you owe, and money owed to you.
-        </p>
-      </div>
+      <motion.div {...rise(0)}>
+        <h1 className="text-4xl font-semibold tracking-tight text-white">Debts</h1>
+        <p className="mt-1 text-[#9ba8ab]">Money you owe, and money owed to you.</p>
+      </motion.div>
 
       <FormError message={deleteError} />
 
@@ -300,9 +290,7 @@ export default function DebtsPage() {
 
             <Button
               type="submit"
-              disabled={
-                submitting || !personName || !amount || !accountId
-              }
+              disabled={submitting || !personName || !amount || !accountId}
             >
               {submitting ? 'Saving…' : 'Save'}
             </Button>
@@ -311,16 +299,12 @@ export default function DebtsPage() {
       </GlassPanel>
 
       {loading ? (
-        <p className="text-sm text-[#929fa1]">
-          Loading…
-        </p>
+        <p className="text-sm text-[#929fa1]">Loading…</p>
       ) : (
         <>
           {/* You owe */}
           <GlassPanel>
-            <h2 className="mb-2 text-sm font-medium text-white">
-              You owe
-            </h2>
+            <h2 className="mb-2 text-sm font-medium text-white">You owe</h2>
 
             {owed.length === 0 ? (
               <EmptyState
@@ -335,18 +319,14 @@ export default function DebtsPage() {
                 animate="show"
                 className="divide-y divide-[#ccd0cf]/10"
               >
-                {owed.map((d) => (
-                  <DebtRow key={d.id} debt={d} />
-                ))}
+                {owed.map(renderDebtRow)}
               </motion.ul>
             )}
           </GlassPanel>
 
           {/* Owed to you */}
           <GlassPanel>
-            <h2 className="mb-2 text-sm font-medium text-white">
-              Owed to you
-            </h2>
+            <h2 className="mb-2 text-sm font-medium text-white">Owed to you</h2>
 
             {lent.length === 0 ? (
               <EmptyState
@@ -361,9 +341,7 @@ export default function DebtsPage() {
                 animate="show"
                 className="divide-y divide-[#ccd0cf]/10"
               >
-                {lent.map((d) => (
-                  <DebtRow key={d.id} debt={d} />
-                ))}
+                {lent.map(renderDebtRow)}
               </motion.ul>
             )}
           </GlassPanel>
@@ -377,9 +355,7 @@ export default function DebtsPage() {
                          transition-colors
                          hover:text-[#c0d0c8] hover:underline"
             >
-              {showSettled
-                ? 'Hide settled debts'
-                : 'Show settled debts'}
+              {showSettled ? 'Hide settled debts' : 'Show settled debts'}
             </button>
 
             {showSettled && settled.length > 0 && (

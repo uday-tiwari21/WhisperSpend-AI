@@ -27,15 +27,83 @@ interface Coverage {
   total: number // all expenses in the period
 }
 
+// Matches the backend getCategoryBreakdown rows, highest spend first.
+export interface CategoryStat {
+  name: string
+  total: string
+  share: number // relative to the top category (top = 100)
+}
+
 interface SpendingBreakdownProps {
   periodLabel: string
   items?: ItemStat[]
+  categories?: CategoryStat[]
   coverage?: Coverage
+}
+
+interface RowProps {
+  index: number
+  name: string
+  amount: string
+  share: number
+  detail?: string
+  showPercent?: boolean
+}
+
+function BreakdownRow({ index, name, amount, share, detail, showPercent = true }: RowProps) {
+  const a = accents[index % accents.length]
+
+  return (
+    <motion.li
+      layout="position"
+      className="group flex items-center gap-3 rounded-xl border border-[#ccd0cf]/[0.06]
+                 bg-[#ccd0cf]/[0.03] px-3.5 py-3 backdrop-blur-md transition-colors
+                 hover:border-[#ccd0cf]/20 hover:bg-[#ccd0cf]/[0.07]"
+    >
+      {/* Rank badge */}
+      <span
+        aria-hidden="true"
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs
+                    font-semibold ring-1 transition-transform duration-300
+                    group-hover:scale-110 ${a.badge}`}
+      >
+        {index + 1}
+      </span>
+
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-3">
+          <span className="truncate text-sm font-medium text-[#ccd0cf]">{name}</span>
+          <span className="shrink-0 text-sm font-semibold text-[#ccd0cf]">
+            {formatMoney(amount)}
+          </span>
+        </div>
+        <div
+          aria-hidden="true"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#06141b]/60
+                     shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]"
+        >
+          <motion.div
+            className={`h-full rounded-full bg-gradient-to-r ${a.bar} ${a.glow}`}
+            initial={{ width: 0 }}
+            animate={{ width: `${share}%` }}
+            transition={baseTransition}
+          />
+        </div>
+        {(detail || showPercent) && (
+          <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-[#9ba8ab]">
+            <span>{detail}</span>
+            {showPercent && <span className="tabular-nums">{Math.round(share)}%</span>}
+          </div>
+        )}
+      </div>
+    </motion.li>
+  )
 }
 
 export default function SpendingBreakdown({
   periodLabel,
   items = [],
+  categories = [],
   coverage,
 }: SpendingBreakdownProps) {
   const [view, setView] = useState<View>('category')
@@ -48,6 +116,7 @@ export default function SpendingBreakdown({
   const ordered =
     sort === 'amount' ? items : [...items].sort((a, b) => b.purchaseCount - a.purchaseCount)
   const visible = expanded ? ordered : ordered.slice(0, COLLAPSED_COUNT)
+  const visibleCategories = expanded ? categories : categories.slice(0, COLLAPSED_COUNT)
 
   return (
     <Card>
@@ -60,7 +129,10 @@ export default function SpendingBreakdown({
           label="Breakdown view"
           layoutId="breakdown-view"
           value={view}
-          onChange={setView}
+          onChange={(v) => {
+            setView(v)
+            setExpanded(false)
+          }}
           options={[
             { value: 'category', label: 'By category' },
             { value: 'item', label: 'By item' },
@@ -75,11 +147,40 @@ export default function SpendingBreakdown({
         transition={baseTransition}
       >
         {view === 'category' ? (
-          <EmptyState
-            icon={PieChart}
-            title="Nothing to show yet"
-            description="Your category breakdown will appear after you record expenses."
-          />
+          categories.length === 0 ? (
+            <EmptyState
+              icon={PieChart}
+              title="Nothing to show yet"
+              description="Your category breakdown will appear after you record expenses."
+            />
+          ) : (
+            <div className="mt-5">
+              <ul className="space-y-3">
+                {visibleCategories.map((c, i) => (
+                  <BreakdownRow
+                    key={c.name}
+                    index={i}
+                    name={c.name}
+                    amount={c.total}
+                    share={c.share}
+                    showPercent={false}
+                  />
+                ))}
+              </ul>
+
+              {categories.length > COLLAPSED_COUNT && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((e) => !e)}
+                  className="mt-4 rounded text-sm font-medium text-[#7dd3fc] transition-colors
+                             hover:text-[#bae6fd] hover:underline focus-visible:outline-none
+                             focus-visible:ring-2 focus-visible:ring-[#38bdf8]/50"
+                >
+                  {expanded ? 'Show fewer' : `Show all ${categories.length} categories`}
+                </button>
+              )}
+            </div>
+          )
         ) : items.length === 0 ? (
           <EmptyState
             icon={ListOrdered}
@@ -103,58 +204,18 @@ export default function SpendingBreakdown({
             </div>
 
             <ul className="mt-5 space-y-3">
-              {visible.map((item, i) => {
-                const a = accents[i % accents.length]
-                return (
-                  <motion.li
-                    key={item.name}
-                    layout="position"
-                    className="group flex items-center gap-3 rounded-xl border border-[#ccd0cf]/[0.06]
-                               bg-[#ccd0cf]/[0.03] px-3.5 py-3 backdrop-blur-md transition-colors
-                               hover:border-[#ccd0cf]/20 hover:bg-[#ccd0cf]/[0.07]"
-                  >
-                    {/* Rank badge */}
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs
-                                  font-semibold ring-1 transition-transform duration-300
-                                  group-hover:scale-110 ${a.badge}`}
-                    >
-                      {i + 1}
-                    </span>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span className="truncate text-sm font-medium text-[#ccd0cf]">
-                          {item.name}
-                        </span>
-                        <span className="shrink-0 text-sm font-semibold text-[#ccd0cf]">
-                          {formatMoney(item.totalAmount)}
-                        </span>
-                      </div>
-                      <div
-                        aria-hidden="true"
-                        className="mt-2 h-2 overflow-hidden rounded-full bg-[#06141b]/60
-                                   shadow-[inset_0_1px_2px_rgba(0,0,0,0.4)]"
-                      >
-                        <motion.div
-                          className={`h-full rounded-full bg-gradient-to-r ${a.bar} ${a.glow}`}
-                          initial={{ width: 0 }}
-                          animate={{ width: `${item.share}%` }}
-                          transition={baseTransition}
-                        />
-                      </div>
-                      <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-[#9ba8ab]">
-                        <span>
-                          Bought in {item.purchaseCount}{' '}
-                          {item.purchaseCount === 1 ? 'purchase' : 'purchases'}
-                        </span>
-                        <span className="tabular-nums">{Math.round(item.share)}%</span>
-                      </div>
-                    </div>
-                  </motion.li>
-                )
-              })}
+              {visible.map((item, i) => (
+                <BreakdownRow
+                  key={item.name}
+                  index={i}
+                  name={item.name}
+                  amount={item.totalAmount}
+                  share={item.share}
+                  detail={`Bought in ${item.purchaseCount} ${
+                    item.purchaseCount === 1 ? 'purchase' : 'purchases'
+                  }`}
+                />
+              ))}
             </ul>
 
             {ordered.length > COLLAPSED_COUNT && (

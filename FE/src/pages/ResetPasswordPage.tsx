@@ -45,7 +45,7 @@ function PasswordField({ id, label, value, onChange }: {
 function Brand({ className }: { className: string }) {
   return (
     <Link to="/" className={`text-xl font-semibold tracking-tight text-white ${className}`} style={{ fontFamily: FONT_DISPLAY }}>
-      SpendWise{' '}
+      WisperSpend{' '}
       <span className="bg-gradient-to-r from-emerald-200 to-lime-200 bg-clip-text text-transparent italic">AI</span>
     </Link>
   )

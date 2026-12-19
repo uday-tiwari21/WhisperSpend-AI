@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { Receipt, Trash2 } from 'lucide-react'
 
 import GlassPanel from '../components/ui/GlassPanel'
@@ -53,6 +53,7 @@ export default function TransactionsPage() {
   const [loading, setLoading] = useState(true)
   const [total, setTotal] = useState(0)
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const reduce = useReducedMotion()
 
   useEffect(() => {
     setLoading(true)
@@ -85,11 +86,24 @@ export default function TransactionsPage() {
     }
   }
 
+  // Same entrance as the Budgets / Accounts heading (skipped for reduced motion).
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+        }
+
   return (
     <div className="space-y-6 [color-scheme:dark]">
 
       {/* Page heading and filter */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <motion.div
+        {...rise(0)}
+        className="flex flex-wrap items-center justify-between gap-4"
+      >
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
             Transactions
@@ -111,7 +125,7 @@ export default function TransactionsPage() {
             { value: 'INCOME', label: 'Income' },
           ]}
         />
-      </div>
+      </motion.div>
 
       {/* Date filters */}
       <GlassPanel>

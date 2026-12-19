@@ -1,0 +1,12 @@
+[35mBE/src/common/csrf.ts[m
+[35mBE/src/modules/auth/tokens.ts[m
+[35mFE/src/App.tsx[m
+[35mFE/src/components/layout/AppShell.tsx[m
+[35mFE/src/components/layout/PublicLayout.tsx[m
+[35mFE/src/components/ui/RouteSpinner.tsx[m
+[35mFE/src/lib/config.ts[m
+[35mFE/src/pages/ForgotPasswordPage.tsx[m
+[35mFE/src/pages/LandingPage.tsx[m
+[35mFE/src/pages/LoginPage.tsx[m
+[35mFE/src/pages/RegisterPage.tsx[m
+[35mFE/src/pages/ResetPasswordPage.tsx[m

@@ -1,8 +1,7 @@
-
 import { useEffect, useState } from 'react'
 import IncomeExpenseChart from '../components/dashboard/IncomeExpenseChart'
 import { getTrend, type TrendDto } from '../lib/endpoints'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { triggerDimeGreeting } from '../components/mascot/DimeWidget'
 import {
   Activity,
@@ -23,9 +22,11 @@ import VoiceEntryFlow from '../components/voice/VoiceEntryFlow'
 import { staggerContainer } from '../lib/motion'
 import { describeRange, type DateRangeId } from '../lib/dateRanges'
 import {
+  getCategoryBreakdown,
   getDebtSummary,
   getItemBreakdown,
   getSummary,
+  type CategoryBreakdownDto,
   type DebtSummaryDto,
   type ItemBreakdownDto,
   type SummaryDto,
@@ -47,10 +48,12 @@ export default function DashboardPage() {
 
   const [summary, setSummary] = useState<SummaryDto | null>(null)
   const [itemData, setItemData] = useState<ItemBreakdownDto | null>(null)
+  const [categoryData, setCategoryData] = useState<CategoryBreakdownDto | null>(null)
   const [debtSummary, setDebtSummary] = useState<DebtSummaryDto | null>(null)
   const [trend, setTrend] = useState<TrendDto | null>(null)
 
   const [loading, setLoading] = useState(true)
+  const reduce = useReducedMotion()
 
   const periodLabel = describeRange(range, customFrom, customTo)
 
@@ -62,15 +65,17 @@ export default function DashboardPage() {
     setLoading((current) => current || !summary)
 
     try {
-      const [s, items, debts, trendData] = await Promise.all([
+      const [s, items, cats, debts, trendData] = await Promise.all([
         getSummary(range, customFrom, customTo),
         getItemBreakdown(range, customFrom, customTo),
+        getCategoryBreakdown('EXPENSE', range, customFrom, customTo),
         getDebtSummary(),
         getTrend(range, customFrom, customTo),
       ])
 
       setSummary(s)
       setItemData(items)
+      setCategoryData(cats)
       setDebtSummary(debts)
       setTrend(trendData)
     } finally {
@@ -88,10 +93,20 @@ export default function DashboardPage() {
     triggerDimeGreeting()
   }, [])
 
+  // Same entrance as the Budgets / Accounts heading (skipped for reduced motion).
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18 },
+          animate: { opacity: 1, y: 0 },
+          transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const },
+        }
+
   return (
     <div className="space-y-6 sm:space-y-8">
       {/* Dashboard header */}
-      <div className="space-y-4">
+      <motion.div {...rise(0)} className="space-y-4">
         <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">
@@ -121,7 +136,7 @@ export default function DashboardPage() {
             {periodLabel}
           </span>
         </p>
-      </div>
+      </motion.div>
 
       {/* Voice transaction entry */}
       <Card className="flex flex-col items-center py-6 text-center sm:py-8">
@@ -252,13 +267,14 @@ export default function DashboardPage() {
         </motion.div>
       </section>
 
-      {/* Charts */}
-      <div className="grid min-w-0 items-start gap-3 sm:gap-4 lg:grid-cols-2">
+      {/* Charts (stacked: spending breakdown below income vs expense) */}
+      <div className="grid min-w-0 gap-3 sm:gap-4">
         <IncomeExpenseChart trend={loading ? null : trend} />
 
         <SpendingBreakdown
           periodLabel={periodLabel}
           items={itemData?.items}
+          categories={categoryData?.categories}
           coverage={itemData?.coverage}
         />
       </div>

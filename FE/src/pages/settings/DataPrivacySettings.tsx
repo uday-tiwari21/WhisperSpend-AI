@@ -76,9 +76,9 @@ export default function DataPrivacySettings() {
       const day = new Date().toISOString().slice(0, 10)
       if (format === 'csv') {
         // The leading \uFEFF makes Excel read ₹ and Hindi text correctly.
-        downloadFile(`spendwise-transactions-${day}.csv`, '\uFEFF' + toCsv(data), 'text/csv;charset=utf-8')
+        downloadFile(`WisperSpend-transactions-${day}.csv`, '\uFEFF' + toCsv(data), 'text/csv;charset=utf-8')
       } else {
-        downloadFile(`spendwise-data-${day}.json`, JSON.stringify(data, null, 2), 'application/json')
+        downloadFile(`WisperSpend-data-${day}.json`, JSON.stringify(data, null, 2), 'application/json')
       }
     } catch (error) {
       setExportNotice(describeApiError(error))

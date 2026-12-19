@@ -16,9 +16,9 @@ export async function sendPasswordResetEmail(to: string, link: string) {
   })
 
   await transport.sendMail({
-    from: `Spendwise-ai <${env.GMAIL_USER}>`,
+    from: `WisperSpend-ai <${env.GMAIL_USER}>`,
     to,
-    subject: 'Reset your Spendwise-ai password',
+    subject: 'Reset your WisperSpend-ai password',
     html: `<p>We received a request to reset your password.</p>
 <p><a href="${link}">Choose a new password</a></p>
 <p>This link works once and expires in 15 minutes. If you didn't ask for it, ignore this email.</p>`,

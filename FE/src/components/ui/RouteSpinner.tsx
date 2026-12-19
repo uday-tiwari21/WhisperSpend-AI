@@ -20,7 +20,7 @@ export default function RouteSpinner() {
         {/* Brand name */}
         <div className="text-center">
           <p className="text-base font-bold tracking-[0.2em] text-white">
-            SPENDWISE AI
+            WISPERSPEND AI
           </p>
 
           <p className="mt-2 text-sm text-slate-400">
