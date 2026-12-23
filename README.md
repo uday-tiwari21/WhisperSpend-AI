@@ -145,10 +145,11 @@ The app turns that sentence into a structured, itemized transaction, asks you to
 flowchart LR
     U([User]) -->|speaks or types| FE[React SPA<br/>Vercel]
     FE -->|REST + cookies| BE[API<br/>Vercel]
-    BE --> DB[(Neon PostgreSQL<br/>Prisma)]
+    BE -->|read / write| DB[(Neon PostgreSQL<br/>Prisma)]
     BE -->|parse transcript| G1[Gemini<br/>voice parsing]
-    BE -->|embed + generate| G2[Gemini<br/>Dime RAG]
-    G2 <-->|similarity search| DB
+    BE -->|route, embed, phrase| G2[Gemini<br/>Dime assistant]
+    BE --> V[Cosine ranking<br/>in the backend]
+    V -->|load stored vectors| DB
 ```
 
 **Backend modules:** `auth` · `accounts` · `transactions` · `categories` · `budgets` · `debts` · `analytics` · `voice` · `chat` · `settings` · `health`
@@ -157,14 +158,28 @@ Each module follows the same layout: `*.routes.ts` (HTTP), `*.schemas.ts` (valid
 
 ---
 
-## 🤖 How Dime (RAG) Works
+## 🤖 How Dime Works
 
-1. **Seed:** `scripts/seedKnowledgeBase.ts` splits the knowledge base into chunks and generates an embedding for each one with Gemini, then stores them in the `embeddings` table.
-2. **Retrieve:** when you ask Dime a question, the question is embedded and the closest knowledge-base chunks are retrieved by similarity.
-3. **Generate:** the retrieved context and your recent chat history are sent to Gemini, which writes an answer grounded in that context.
-4. **Respond:** the reply is returned to the chat widget.
+```mermaid
+flowchart TD
+    Q[User message + chat history] --> R{Gemini router<br/>Zod-validated JSON}
+    R -->|NUMERIC| T[Analytics tools<br/>summary · debts · categories]
+    R -->|SEMANTIC| S[Cosine search over<br/>your transactions and debts]
+    R -->|ADVICE| K[Cosine search over<br/>knowledge base]
+    R -->|GREETING| P
+    R -->|CLARIFY| C[Ask a clarifying question]
+    T --> P[Gemini phrases the answer<br/>from facts only]
+    S --> P
+    K --> P
+    P --> A[Reply]
+```
 
-This keeps Dime's answers tied to the app's actual features and rules instead of relying on the model's general knowledge.
+1. **Route:** Gemini classifies the message into one of five intents (numeric, semantic, advice, greeting, clarify) and returns JSON that is validated before use.
+2. **Retrieve:** numeric questions call the same SQL analytics that power the dashboard. Semantic questions rank your own embedded transaction items and debts by cosine similarity (top 5, minimum score 0.3). Advice questions rank the shared knowledge base (top 3).
+3. **Phrase:** a second Gemini call turns the retrieved facts into a short answer and is instructed to use only those facts.
+4. **Fail safe:** if any LLM step fails, Dime returns a friendly message or the raw fact instead of an error.
+
+Embeddings are generated when data is saved, stored in PostgreSQL, and ranked in the backend. Indexing is best-effort, so an embedding failure never blocks saving a transaction.
 
 ---
 
