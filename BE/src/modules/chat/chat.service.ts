@@ -110,6 +110,11 @@ export async function answerChatMessage(
 
   // ADVICE
   const matches = await searchEmbeddings(null, ['knowledge'], message, 3)
+  if (matches.length === 0) {
+    return {
+      reply: "I don't have guidance on that yet. Try asking about your own spending, budgets or debts.",
+    }
+  }
   const context = matches.map((m) => `- ${m.content}`).join('\n')
   return {
     reply: await phraseAnswer(message, `Answer using ONLY these general financial principles, and mention you are not a financial advisor:\n${context}`, history),
