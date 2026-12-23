@@ -1,18 +1,29 @@
-import 'dotenv/config'
 import { prisma } from '../src/database/prisma.js'
-import { embeddingProvider } from '../src/modules/chat/embeddingProvider.js'
 import { knowledgeBaseArticles } from '../src/modules/chat/knowledgeBase.js'
+import { storeEmbedding } from '../src/modules/chat/embeddings.service.js'
 
 async function main() {
-  await prisma.embedding.deleteMany({ where: { ownerType: 'knowledge' } })
+  const removed = await prisma.embedding.deleteMany({
+    where: { ownerType: 'knowledge', userId: null },
+  })
+  console.log(`Removed ${removed.count} existing knowledge rows`)
+
+  let stored = 0
   for (const article of knowledgeBaseArticles) {
-    const vector = await embeddingProvider.embed(article.content)
-    await prisma.embedding.create({
-      data: { userId: null, ownerType: 'knowledge', ownerId: null, content: article.content, vectorJson: JSON.stringify(vector) },
+    await storeEmbedding({
+      userId: null,
+      ownerType: 'knowledge',
+      ownerId: null,
+      content: article.content,
     })
-    console.log(`Embedded: ${article.key}`)
+    stored++
+    console.log(`Stored ${stored}/${knowledgeBaseArticles.length}: ${article.key}`)
   }
-  console.log('Done.')
 }
 
-main().finally(() => prisma.$disconnect())
+main()
+  .catch((err) => {
+    console.error(err)
+    process.exit(1)
+  })
+  .finally(() => prisma.$disconnect())
