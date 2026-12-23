@@ -113,7 +113,7 @@ The app turns that sentence into a structured, itemized transaction, asks you to
 
 | Voice Entry | Spending Breakdown |
 | :---: | :---: |
-| ![Voice entry flow](docs/screenshots/voice-entry.png) | ![Spending breakdown](docs/screenshots/spending-breakdown.png) |
+| ![Voice entry flow](docs/screenshots/voiceoverflow.png) | ![Spending breakdown](docs/screenshots/spending_bg.png) |
 
 | Budgets | Debts |
 | :---: | :---: |
