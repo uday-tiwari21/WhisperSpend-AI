@@ -113,15 +113,15 @@ The app turns that sentence into a structured, itemized transaction, asks you to
  
 | Voice Entry | Spending Breakdown |
 | :---: | :---: |
-| ![Voice entry flow](docs/screenshots/voice-entry.png) | ![Spending breakdown](docs/screenshots/spending-breakdown.png) |
+| ![Voice entry flow](docs/screenshots/voiceoverflow.png) | ![Spending breakdown](docs/screenshots/spending.png) |
  
 | Budgets | Debts |
 | :---: | :---: |
 | ![Budgets](docs/screenshots/budgets.png) | ![Debts](docs/screenshots/debts.png) |
  
-| Dime Chatbot | Settings |
+| Dime Chatbot | |
 | :---: | :---: |
-| ![Dime chatbot](docs/screenshots/dime.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Dime chatbot](docs/screenshots/dime.png) | |
  
 ---
  
