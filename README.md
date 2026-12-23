@@ -105,7 +105,6 @@ The app turns that sentence into a structured, itemized transaction, asks you to
 
 ## 🖼️ Screenshots
 
-> Replace the placeholders below with your own images (for example, in a `docs/screenshots/` folder).
 
 | Landing Page | Dashboard |
 | :---: | :---: |
@@ -251,8 +250,6 @@ The frontend runs on `http://localhost:5173` by default. Point it at your backen
 ---
 
 ## 🔑 Environment Variables
-
-Copy `BE/.env.example` to `BE/.env`. **Never commit real secrets.**
 
 ### Backend (`BE/.env`)
 
