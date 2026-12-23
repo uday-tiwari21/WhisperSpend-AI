@@ -83,7 +83,7 @@ export default function App() {
                 element={
                   <PlaceholderPage
                     title="Page not found"
-                    description="That address doesn't exist in WisperSpend AI."
+                    description="That address doesn't exist in WhisperSpend AI."
                   />
                 }
               />

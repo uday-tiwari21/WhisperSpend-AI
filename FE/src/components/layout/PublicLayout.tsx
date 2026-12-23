@@ -32,7 +32,7 @@ export default function PublicLayout() {
             className="text-xl font-semibold tracking-tight text-white transition-opacity hover:opacity-85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200/70 rounded-md"
             style={{ fontFamily: FONT_DISPLAY }}
           >
-            WisperSpend{' '}
+            WhisperSpend{' '}
             <span className="bg-gradient-to-r from-emerald-200 to-lime-200 bg-clip-text text-transparent italic">
               AI
             </span>
@@ -61,7 +61,7 @@ export default function PublicLayout() {
       </main>
 
       <footer className="border-t border-white/10 bg-black/20 py-8 text-center text-sm text-emerald-100/55 backdrop-blur-sm">
-        © {new Date().getFullYear()} WisperSpend AI. Built as a learning project.
+        © {new Date().getFullYear()} WhisperSpend AI. Built as a learning project.
       </footer>
     </div>
   )
